@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Agents Company · Himanshu Kumar</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1460px;padding:22px 4vw 42px;background:#f5f3e9;color:#15332e;font:16px/1.5 system-ui,sans-serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer,small,.tag{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.04em}header{padding-bottom:16px;border-bottom:1px solid #bdc7b9}header strong{font-size:15px}a{color:inherit}h1{font-size:clamp(35px,5.5vw,78px);line-height:1;letter-spacing:-.075em;margin:32px 0 8px}h1 span{color:#e75930}p{margin:8px 0 18px}button,select{font:inherit;color:inherit;border:1px solid #bac5b8;border-radius:9px;padding:10px 14px;background:transparent;cursor:pointer}select{background:#fffdf7;max-width:100%}button:hover{border-color:#f46938}button:focus-visible,select:focus-visible{outline:3px solid #e46236;outline-offset:2px}.row{margin:18px 0}.controls{display:flex;gap:6px;flex-wrap:wrap}.panel{border-radius:20px;background:#113831;color:#fffcf0;padding:clamp(18px,3vw,35px);display:grid;grid-template-columns:1fr 1fr;gap:3vw}.panel p{color:#d2ded6}.panel small{color:#bae78f}h2{font-size:clamp(25px,3vw,42px);line-height:1.15;letter-spacing:-.05em;margin:12px 0}.paper{background:#244c44;padding:20px;border-radius:12px;align-self:stretch}.paper p{font-size:18px;color:#fffcf0}.main{background:#c8f18f;color:#15332e;font-weight:700;border-color:transparent}progress{width:100%;height:9px;accent-color:#e75930;display:block;margin:18px 0}.floor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.team{padding:14px 10px;background:#fffef9;border:1px solid #d8dbcc;border-radius:14px}.team b{display:block;padding:0 7px 12px}.team button{display:flex;align-items:center;text-align:left;gap:10px;line-height:1.25;width:100%;font-size:14px;border:1px solid transparent;padding:11px 6px}.team button:hover{border-color:#15332e}.tag{background:#edece5;padding:4px;border-radius:6px;min-width:26px;text-align:center}.done .tag{background:#d5f1b7}.team .active{background:#ff8254;color:#251f17;font-weight:700}details{border-top:1px solid #bdc7b9;margin:26px 0;padding:15px 0}summary{cursor:pointer;font-weight:700}li{padding:6px 0}footer{color:#54665d}.paper button{margin:4px 5px 0 0}label{font-weight:600}h3{margin:0;letter-spacing:-.04em}
+@media(max-width:980px){.floor{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.panel{grid-template-columns:1fr}.floor{grid-template-columns:1fr}.team{display:grid;grid-template-columns:1fr 1fr}.team b{grid-column:1/-1}.team button{font-size:13px}.paper{padding:14px}.paper p{font-size:16px}select{width:100%;margin-top:6px}label{width:100%}body{padding:16px}.controls{width:100%}.controls button{flex:1}header{font-size:10px}}
+</style>
+<header><strong>HK / OPERATIONS</strong><a href="https://codewithimanshu.github.io/codewithimanshu/">The Build Room ↗</a></header>
+<h1>AI Agents Company<span>.</span></h1>
+<p>20 agents. Five departments. You approve the decisions. Run a fictional week in a software company.</p>
+<div class="row"><label>Incoming ticket &nbsp;<select id="case"><option>How do I export my data?</option><option>I was charged twice.</option><option>Can I invite a teammate?</option></select></label><div class="controls"><button id="reset">Restart</button><button id="auto">Run to review →</button></div></div>
+<div class="panel"><div aria-live="polite" id="desk"></div><div class="paper" id="packet"></div></div>
+<progress max="20" value="0"></progress>
+<div class="row"><h3>Operations floor</h3><small id="count"></small></div>
+<div id="floor" class="floor"></div>
+<p>Choose an agent to inspect its task. Green numbers mark completed work. Orange marks the current task.</p>
+<details><summary>Handoff log · <span id="events">0</span></summary><ol id="log"></ol><button id="save">Download log</button></details>
+<footer>LOCAL SIMULATION · SCRIPTED OUTPUTS · NO LIVE ACTIONS<a href="https://github.com/codewithimanshu/ai-agents-company">Source ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const teams=['Support','Content','Sales','Research','Finance']
+const jobs=['Ticket tagger','Reply writer','Help editor','Incident lead','Idea scout','Copywriter','Illustrator','Video editor','Account scout','Analyst','Email writer','Follow-up lead','Price watcher','Review reader','Trend spotter','Brief writer','Billing clerk','Bookkeeper','Tool auditor','Controller']
+const data=[['Data export',3,'Settings → Data → Export CSV','CSV files',0],['Duplicate charge',4,'Billing → Charges → Request review','billing history',29],['Team access',2,'Workspace → People → Invite','team permissions',0]]
+let step,review,view,log,timer,decisions
+const gates={3:'Approve the support plan?',7:'Release this content pack?',11:'Approve the $29 pilot offer?',19:'Approve this week’s payment plan?'}
+function output(){
+const [topic,n,path,feature,refund]=data[$('case').selectedIndex]
+const approved=decisions[3]===true
+const pay=approved?refund:0
+return [topic+' · '+n+' similar tickets this week.',
+'Draft reply — Open '+path+'. '+(refund?'We’ll check both receipts before a refund.':'Tell us where you get stuck.'),
+n>=3?'Third request reached. Draft a help page about '+feature+'.':'Only two requests. Keep the answer in the private notes.',
+topic+' · '+n+' cases. '+(refund?'Request one $29 refund after receipt verification.':'No refunds requested.'),
+approved?'Use the support brief to explain '+feature+'.':'Support plan held. Use a generic product tour instead.',
+approved?'“Looking for '+feature+'? Here’s the shortest route.”':'“Find the settings your team needs in one minute.”',
+approved?'Storyboard — Highlight each step in '+path+'.':'Storyboard — Open the dashboard and highlight Settings.',
+'Cut a 15-second clip from the storyboard. Remove account details.',
+(decisions[7]?'Content audience':'Existing trial list')+' → North Studio, a fictional 8-person agency.',
+'North Studio needs a simple walkthrough of '+feature+'.',
+'Draft — “Hi Sam, want to see how '+feature+' works for eight people?”',
+'Offer North Studio a $29 pilot. Queue a reminder in three days.',
+'Sample comparison — $29 proposed vs $35 at a fictional competitor.',
+'Read '+n+' fictional reviews mentioning '+feature+'.',
+'This week’s '+n+' cases vs two last week. Change of '+(n-2)+'.',
+'Monday brief — '+topic+' accounts for '+n+' requests. '+(decisions[11]?'Pilot offer approved, no sale booked.':'Pilot offer held.'),
+'Four existing invoices × $29 = $116. One is overdue. $87 collected.',
+'Hosting $22 + design $12 = $34 in weekly expenses.',
+'The design app had zero sessions. Flag $12 for review, keep it in expenses.',
+'$87 collected − $34 expenses − $'+pay+' proposed refunds = $'+(87-34-pay)+' projected cash remaining.'][view]
+}
+function draw(){
+const done=step===20, gate=review&&view===step
+$('desk').innerHTML='<small>'+(done?'WEEK COMPLETE':review?'OWNER REVIEW':'WORK IN PROGRESS')+'</small><h2>'+(done?'Your weekly report':review?gates[step]:jobs[step])+'</h2><p>'+(done?'Approved '+Object.values(decisions).filter(Boolean).length+' of 4 proposals. Review the handoff log below.':review?'Approve the proposal or hold it for manual review.':teams[Math.floor(step/4)]+' → '+(gates[step]?'Owner':jobs[step+1]))+'</p>'
+$('packet').innerHTML='<small>'+teams[Math.floor(view/4)].toUpperCase()+' / '+jobs[view]+'</small><p>'+output()+'</p>'
+function button(label,fn){const el=document.createElement('button');el.textContent=label;el.className='main';el.onclick=fn;$('packet').append(el)}
+if(done)button('Run again',reset)
+else if(view!==step)button('Back to current task',()=>{view=step;draw()})
+else if(gate){button('Approve',()=>decide(true));button('Hold',()=>decide(false))}
+else button('Hand off →',next)
+$('auto').disabled=done||review
+$('auto').textContent=timer?'Pause':'Run to review →'
+$('count').textContent=step+' / 20 COMPLETE'
+document.querySelector('progress').value=step
+document.querySelectorAll('.team button').forEach((b,i)=>b.className=i===step?'active':i<step?'done':'')
+$('events').textContent=log.length
+$('log').innerHTML=log.map(x=>'<li>'+x+'</li>').join('')
+}
+function pause(){clearInterval(timer);timer=null}
+function next(){view=step;log.push(jobs[step]+' → '+(gates[step]?'Owner':jobs[step+1])+' · '+output());if(gates[step]){review=true;pause()}else view=++step;draw()}
+function decide(ok){decisions[step]=ok;log.push('Owner → '+(jobs[step+1]||'Weekly report')+' · '+(ok?'Approved':'Held'));review=false;step++;view=Math.min(19,step);draw()}
+function reset(){pause();log=[];step=view=0;review=false;decisions={};draw()}
+teams.forEach((name,i)=>{const el=document.createElement('div');el.className='team';el.innerHTML='<b>'+name+' ↘</b>';jobs.slice(i*4,i*4+4).forEach((job,j)=>{const btn=document.createElement('button'),n=i*4+j;btn.innerHTML='<span class="tag">'+String(n+1).padStart(2,'0')+'</span>'+job;btn.onclick=()=>{pause();view=n;draw();document.querySelector('.panel').scrollIntoView({block:'nearest'})};el.append(btn)});$('floor').append(el)})
+$('case').onchange=$('reset').onclick=reset
+$('auto').onclick=()=>{if(timer)pause();else{view=step;timer=setInterval(next,370)}draw()}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([log.join('\n')],{type:'text/plain'}));a.download='handoffs.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+reset()
+</script></html>
